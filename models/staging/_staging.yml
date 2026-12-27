@@ -1,0 +1,20 @@
+version: 2
+models:
+  - name: stg_olist__orders
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_olist__customers')
+                field: customer_id
+  - name: stg_olist__customers
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
