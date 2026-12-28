@@ -78,7 +78,7 @@ Checks done on the intermediate model:
 
 - **order_reviews has multi-line comments.** Some review comments contain line breaks. Athena's CSV reader treats each line as a separate row, so the raw table has 104,719 rows instead of 99,224. The staging model keeps only valid rows (32-character `review_id` and a review score of 1 to 5). Reviews whose comment spans several lines are truncated and have empty dates. A proper fix belongs in the ingestion step, which will clean the file before it reaches S3.
 - **Delivered orders without a delivery date.** 8 rows have a status of `delivered` but no delivered date. They are kept with `is_late` as `NULL` rather than guessed.
-- **Raw column typos.** The products file has `product_name_lenght` and `product_description_lenght`. Staging renames them to `length`.
+- **Raw column typos.** The products file has `product_name_length` and `product_description_length`. Staging renames them to `length`.
 
 ## Running the project
 
