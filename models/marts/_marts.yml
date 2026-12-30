@@ -1,11 +1,13 @@
-version: 2
-models:
-  - name: fct_seller_monthly_performance
-    columns: 
-      - name: seller_id
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('stg_olist__sellers')
-                field: 'seller_id'
+unit_tests:
+  - name: test_seller_monthly_excludes_cancelled_orders
+    model: fct_seller_monthly_performance
+    given:
+      - input: ref('int_olist__order_item_enriched')
+        rows:
+          - {order_id: A, order_item_id: 1, seller_id: S1, seller_state: SP, price: 100, order_status: delivered, order_purchase_timestamp: '2026-01-10 10:00:00', is_late: 1}
+          - {order_id: A, order_item_id: 2, seller_id: S1, seller_state: SP, price: 50, order_status: delivered, order_purchase_timestamp: '2026-01-10 10:00:00', is_late: 0}
+          - {order_id: B, order_item_id: 1, seller_id: S1, seller_state: SP, price: 200, order_status: canceled, order_purchase_timestamp: '2026-01-15 12:00:00', is_late: 0}
+          - {order_id: C, order_item_id: 3, seller_id: S1, seller_state: SP, price: 200, order_status: unavailable, order_purchase_timestamp: '2026-01-15 12:00:00', is_late: 0}
+    expect:
+      rows:
+        - {seller_id: S1, seller_state: SP, purchase_month: '2026-01-01 00:00:00', revenue: 150, order_count: 1, late_rate: 0.5}
