@@ -1,0 +1,25 @@
+unit_tests:
+  - name: test_is_late_logic
+    model: int_olist__order_item_enriched
+    given:
+      - input: ref('stg_olist__order_items')
+        rows:
+          - {order_id: o1, seller_id: s1}
+          - {order_id: o2, seller_id: s1}
+          - {order_id: o3, seller_id: s1}
+          - {order_id: o4, seller_id: s1}
+      - input: ref('stg_olist__orders')
+        rows:
+          - {order_id: o1, order_delivered_customer_date: '2018-01-10 15:00:00', order_estimated_delivery_date: '2018-01-09 00:00:00'}
+          - {order_id: o2, order_delivered_customer_date: '2018-01-08 10:00:00', order_estimated_delivery_date: '2018-01-09 00:00:00'}
+          - {order_id: o3, order_delivered_customer_date: null, order_estimated_delivery_date: '2018-01-09 00:00:00'}
+          - {order_id: o4,order_delivered_customer_date: '2018-01-09 15:00:00',order_estimated_delivery_date: '2018-01-09 00:00:00'}
+      - input: ref('stg_olist__sellers')
+        rows:
+          - {seller_id: s1}
+    expect:
+      rows:
+        - {order_id: o1, is_late: 1}
+        - {order_id: o2, is_late: 0}
+        - {order_id: o3, is_late: null}
+        - {order_id: o4, is_late: 0}
